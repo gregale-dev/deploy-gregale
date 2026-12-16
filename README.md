@@ -1,3 +1,7 @@
+<p align="center">
+  <a href="https://gregale.dev"><img src="https://raw.githubusercontent.com/gregale-dev/deploy-gregale/main/assets/gregale-logo.png" alt="Gregale" width="96" height="96"></a>
+</p>
+
 # Deploy to Gregale
 
 Deploy an app to [Gregale](https://gregale.dev) from a GitHub Actions
