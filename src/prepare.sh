@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
 # src/prepare.sh — stage the directory the deploy scripts expect.
 #
-# run.sh, cli.sh and annotate.sh are unmodified copies of the scripts in
-# Gregale's main repository (see UPSTREAM). There a release bundles the CLI
+# run.sh, cli.sh and annotate.sh are copies of the scripts in Gregale's main
+# repository (see UPSTREAM). There a release bundles the CLI
 # at bin/gregale and its version at src/version.txt. Here the CLI is
 # installed by gregale-dev/setup-gregale, so this script builds the same
 # layout in the runner's temp directory and the scripts run unchanged.

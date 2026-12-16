@@ -48,6 +48,8 @@ path=${path}
 tag=${tag}
 commit=${commit}
 UPSTREAM_EOF
+# A sync drops any local patch UPSTREAM listed. The tests fail if upstream
+# still lacks it; reapply it and add the patches= line back in that case.
 
 # The one line in action.yml that carries the "cli-version-pin" marker.
 TAG="$tag" perl -pi -e 's/default: "[^"]*" # cli-version-pin/default: "$ENV{TAG}" # cli-version-pin/' "$root/action.yml"

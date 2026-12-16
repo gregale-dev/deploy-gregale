@@ -102,7 +102,7 @@ gregale key create ci-deploy --scopes deploy:write
 
 | Output | Description |
 |---|---|
-| `deployment-id` | The new deployment id (32-character hex). |
+| `deployment-id` | The new deployment id (a UUID). |
 | `app-slug` | Echo of the `app` input. |
 | `status` | `live` when waiting succeeds, `queued` when `wait` is `false`, `skipped` for a superseded push, otherwise `failed`, `cancelled`, `superseded` or `timeout`. |
 | `rollout` | Selected rollout mode: `standard` or `safe`. |
@@ -183,11 +183,11 @@ and detail.
 
 ## Where the scripts come from
 
-`src/run.sh`, `src/cli.sh` and `src/annotate.sh` are unmodified copies of the
-deploy scripts in Gregale's main repository,
+`src/run.sh`, `src/cli.sh` and `src/annotate.sh` are copies of the deploy
+scripts in Gregale's main repository,
 [`poyrazK/faas`](https://github.com/poyrazK/faas/tree/main/.github/actions/deploy).
-[`UPSTREAM`](./UPSTREAM) records the release they were taken from, and
-`scripts/sync-upstream.sh <tag>` refreshes them.
+[`UPSTREAM`](./UPSTREAM) records the release they were taken from and any
+local patch, and `scripts/sync-upstream.sh <tag>` refreshes them.
 
 ## License
 

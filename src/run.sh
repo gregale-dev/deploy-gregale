@@ -509,7 +509,10 @@ cmd_deploy() {
     #    tiny grep-and-cut rather than jq to keep the dependency
     #    surface zero.
     local dep_id
-    dep_id="$(printf '%s' "$dep_json" | grep -oE '"id"[[:space:]]*:[[:space:]]*"[0-9a-fA-F]{32}"' | head -1 | grep -oE '[0-9a-fA-F]{32}')"
+    # deploy-gregale patch (see UPSTREAM): the API returns the id as a dashed
+    # UUID. Upstream matches 32 bare hex characters only, finds nothing, and
+    # the step exits without a message. Accept both forms.
+    dep_id="$(printf '%s' "$dep_json" | grep -oE '"id"[[:space:]]*:[[:space:]]*"[0-9a-fA-F]{8}(-?[0-9a-fA-F]{4}){3}-?[0-9a-fA-F]{12}"' | head -1 | cut -d'"' -f4 || true)"
     if [ -z "$dep_id" ]; then
         die "could not extract deployment id from CLI output: $dep_json"
     fi

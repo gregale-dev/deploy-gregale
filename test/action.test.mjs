@@ -8,7 +8,9 @@ import { fileURLToPath } from 'node:url';
 
 const ROOT_DIR = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const BASH = process.env.TEST_BASH || 'bash';
-const DEPLOYMENT_ID = '0123456789abcdef0123456789abcdef';
+// The API returns deployment ids as dashed UUIDs.
+const DEPLOYMENT_ID = '0cb262a0-542b-4f7b-bbd7-1c702d8b4ac3';
+const LEGACY_DEPLOYMENT_ID = '0123456789abcdef0123456789abcdef';
 const SECRET = 'grg_test_secret_do_not_leak_0123456789';
 
 // run.sh expands empty arrays under `set -u`, which needs bash 4.4 or newer.
@@ -26,7 +28,7 @@ function readUpstream() {
 
 // A stand-in CLI: prints a queued receipt for `deploy`, a live status for
 // `deployment wait`, and records every invocation.
-function writeFakeCli(dir, { failDeploy = false } = {}) {
+function writeFakeCli(dir, { failDeploy = false, id = DEPLOYMENT_ID } = {}) {
   const bin = path.join(dir, 'fake-gregale');
   const log = path.join(dir, 'cli.log');
   const body = [
@@ -36,7 +38,7 @@ function writeFakeCli(dir, { failDeploy = false } = {}) {
     '  *" --version "*) echo "gregale v0.1.18-test" ;;',
     failDeploy
       ? '  *" deploy "*) echo \'{"type":"about:blank","title":"Unauthorized","status":401,"code":"unauthorized","detail":"API key is not valid"}\' >&2; exit 1 ;;'
-      : `  *" deploy "*) echo '{"id":"${DEPLOYMENT_ID}","status":"pending"}' ;;`,
+      : `  *" deploy "*) echo '{"stage_state":{"current":"source_download","history":[]},"id":"${id}","app_id":"6c0faafe-0c0e-4a6e-b978-83eba23deac9","status":"building","session_id":"2b2064bf2aa931b250f30f26e98d7d92"}' ;;`,
     '  *" deployment wait "*) echo \'{"status":"live"}\' ;;',
     '  *) echo "unexpected: $*" >&2; exit 64 ;;',
     'esac',
@@ -216,6 +218,32 @@ describe('deploy-gregale composite action', () => {
       for (const text of [waited.output, waited.result.stdout, waited.result.stderr, queued.output, calls]) {
         assert.equal(text.includes(SECRET), false, 'API key leaked');
       }
+    } finally {
+      fs.rmSync(tmp, { recursive: true, force: true });
+    }
+  });
+
+  it('still accepts a deployment id without dashes', { skip: !bashSupportsRunScript() && 'needs bash 4.4+ (set TEST_BASH)' }, () => {
+    const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'deploy-gregale-test-'));
+    try {
+      const { bin } = writeFakeCli(tmp, { id: LEGACY_DEPLOYMENT_ID });
+      const { stage } = prepare(tmp, bin);
+      const queued = runScript(stage, tmp, 'deploy', { ...deployEnv, INPUT_WAIT: 'false' });
+      assert.equal(queued.result.status, 0, queued.result.stderr + queued.result.stdout);
+      assert.match(queued.output, new RegExp(`^deployment-id=${LEGACY_DEPLOYMENT_ID}$`, 'm'));
+    } finally {
+      fs.rmSync(tmp, { recursive: true, force: true });
+    }
+  });
+
+  it('fails with a message when the CLI output has no deployment id', { skip: !bashSupportsRunScript() && 'needs bash 4.4+ (set TEST_BASH)' }, () => {
+    const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'deploy-gregale-test-'));
+    try {
+      const { bin } = writeFakeCli(tmp, { id: 'not-an-id' });
+      const { stage } = prepare(tmp, bin);
+      const broken = runScript(stage, tmp, 'deploy', { ...deployEnv, INPUT_WAIT: 'false' });
+      assert.notEqual(broken.result.status, 0);
+      assert.match(broken.result.stderr, /::error::could not extract deployment id/);
     } finally {
       fs.rmSync(tmp, { recursive: true, force: true });
     }
