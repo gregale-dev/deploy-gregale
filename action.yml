@@ -1,8 +1,9 @@
 name: "Deploy to Gregale"
-description: "Deploy an app to Gregale scale-to-zero microVMs from the workflow's commit, wait until it is live, and report a check"
+description: "Deploy an app to Gregale scale-to-zero microVMs from the workflow commit, wait until it is live, and report a check"
 author: "Gregale"
+# Gregale is named after a Mediterranean wind.
 branding:
-  icon: "upload-cloud"
+  icon: "wind"
   color: "green"
 
 # Composite Action. The Gregale CLI is installed by gregale-dev/setup-gregale;
